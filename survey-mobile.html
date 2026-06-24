@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>استبيان هوية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:      #c05068;
+  --rose-lt:   #e890a0;
+  --rose-pale: #fef0f3;
+  --gold:      #b87820;
+  --gold-pale: #fdf5e8;
+  --sage:      #487858;
+  --sage-pale: #eef6f2;
+  --purple:    #6a4080;
+  --purple-pale:#f4eef8;
+  --ink:       #181410;
+  --cream:     #fdfaf5;
+  --border:    #e8d8c0;
+  --muted:     #907860;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── BOTTOM NAV (iOS style) ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  background: var(--ink);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bn-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px 10px;
+  gap: 3px;
+  cursor: pointer;
+  transition: opacity .15s;
+  border: none;
+  background: none;
+  -webkit-appearance: none;
+}
+
+.bn-icon { font-size: 22px; line-height: 1; }
+.bn-label { font-size: 10px; color: rgba(255,255,255,0.4); font-family: 'Tajawal',sans-serif; font-weight: 700; letter-spacing: .5px; }
+.bn-item.active .bn-label { color: var(--rose-lt); }
+.bn-item.active .bn-icon { filter: none; }
+
+/* ── VIEWS ── */
+.view { display: none; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+.view.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  padding: 48px 24px 36px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(192,80,104,.22) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-emoji { font-size: 40px; margin-bottom: 12px; display: block; position: relative; z-index:1; }
+.hero h1 { font-family: 'Amiri',serif; font-size: 38px; color: #fff; line-height: 1.2; margin-bottom: 6px; position: relative; z-index:1; }
+.hero h1 em { color: var(--rose-lt); font-style: normal; }
+.hero p { font-size: 14px; color: rgba(255,255,255,.45); position: relative; z-index:1; }
+
+/* progress */
+.prog-wrap { background: rgba(255,255,255,.08); height: 4px; }
+.prog-fill { height: 4px; background: var(--rose-lt); transition: width .4s ease; width: 0%; }
+
+/* ── NOTICE ── */
+.notice {
+  margin: 16px 16px 0;
+  padding: 14px 16px;
+  background: var(--gold-pale);
+  border-right: 4px solid var(--gold);
+  font-size: 14px;
+  line-height: 1.75;
+  border-radius: 0;
+}
+.notice strong { color: var(--gold); }
+
+/* ── SECTION ── */
+.form-section { margin: 20px 0 0; }
+.sec-label {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #fff;
+  background: var(--rose);
+}
+.sec-label.gold { background: var(--gold); }
+.sec-label.sage { background: var(--sage); }
+.sec-label.purple { background: var(--purple); }
+.sec-label.ink { background: var(--ink); }
+
+/* ── QUESTION BLOCK ── */
+.q-wrap { padding: 18px 16px 4px; }
+.q-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.65;
+  display: block;
+}
+.q-sub { font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* ── SCALE OPTIONS ── */
+.scale-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.scale-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+  font-family: 'Tajawal',sans-serif;
+  line-height: 1.3;
+  min-height: 52px;
+  -webkit-appearance: none;
+  border-radius: 0;
+  width: 100%;
+}
+
+.scale-opt.selected, .scale-opt:active {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: #fff;
+}
+
+/* ── CHIP OPTIONS (multi) ── */
+.chips { display: flex; flex-direction: column; gap: 8px; }
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all .15s;
+  font-family: 'Tajawal',sans-serif;
+  line-height: 1.5;
+  -webkit-appearance: none;
+  border-radius: 0;
+  text-align: right;
+  width: 100%;
+}
+
+.chip.selected { background: var(--rose-pale); border-color: var(--rose); }
+
+.chip-check {
+  width: 22px; height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  transition: all .15s;
+  background: #fff;
+}
+
+.chip.selected .chip-check { background: var(--rose); border-color: var(--rose); color: #fff; }
+.chip.selected .chip-check::after { content: '✓'; }
+
+/* single select chips (for basic data) */
+.single-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.s-chip {
+  padding: 10px 18px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+  font-family: 'Tajawal',sans-serif;
+  -webkit-appearance: none;
+  border-radius: 0;
+}
+.s-chip.selected { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+/* ── TEXT AREA ── */
+.text-field {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  padding: 14px 16px;
+  font-family: 'Tajawal',sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.7;
+  resize: none;
+  min-height: 80px;
+  border-radius: 0;
+  -webkit-appearance: none;
+}
+.text-field:focus { outline: none; border-color: var(--rose-lt); }
+
+/* divider */
+.q-divider { height: 1px; background: var(--border); margin: 4px 16px; }
+
+/* ── SUBMIT ── */
+.submit-wrap { padding: 20px 16px 12px; }
+.submit-btn {
+  width: 100%;
+  background: var(--rose);
+  color: #fff;
+  border: none;
+  padding: 18px;
+  font-family: 'Tajawal',sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: .5px;
+  border-radius: 0;
+  -webkit-appearance: none;
+  transition: background .2s;
+}
+.submit-btn:active { background: var(--purple); }
+.submit-btn:disabled { background: var(--muted); }
+
+/* ── THANKS ── */
+.thanks {
+  display: none;
+  text-align: center;
+  padding: 60px 24px;
+}
+.thanks h2 { font-family:'Amiri',serif; font-size:28px; color:var(--rose); margin:16px 0 10px; }
+.thanks p { font-size:15px; color:var(--muted); line-height:1.85; }
+
+/* ══════════════════════════════
+   DASHBOARD
+══════════════════════════════ */
+.dash-hero {
+  background: var(--ink);
+  padding: 32px 20px 24px;
+  text-align: center;
+}
+.dash-hero h2 { font-family:'Amiri',serif; font-size:26px; color:#fff; margin-bottom:4px; }
+.dash-hero p { font-size:13px; color:rgba(255,255,255,.4); }
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1px;
+  background: var(--border);
+}
+.kpi {
+  background: #fff;
+  padding: 16px 8px;
+  text-align: center;
+}
+.kpi-n { font-size:30px; font-weight:900; color:var(--rose); display:block; font-family:'Amiri',serif; }
+.kpi-l { font-size:11px; color:var(--muted); line-height:1.3; }
+
+.dash-body { padding: 16px; display:flex; flex-direction:column; gap:16px; }
+
+.d-card { border:1px solid var(--border); overflow:hidden; }
+.d-card-head { padding:12px 16px; font-size:13px; font-weight:800; color:#fff; }
+.d-card-head.rose   { background:var(--rose); }
+.d-card-head.gold   { background:var(--gold); }
+.d-card-head.sage   { background:var(--sage); }
+.d-card-head.purple { background:var(--purple); }
+.d-card-head.ink    { background:var(--ink); }
+
+/* bar row */
+.bar-row { padding:12px 14px; border-bottom:1px solid var(--border); background:#fff; }
+.bar-row:last-child { border-bottom:none; }
+.bar-label { font-size:13px; color:var(--ink); margin-bottom:6px; line-height:1.5; }
+.bar-track { display:flex; align-items:center; gap:8px; }
+.bar-bg { flex:1; height:8px; background:var(--border); }
+.bar-fill { height:8px; transition:width .6s ease; }
+.bar-fill.rose   { background:var(--rose); }
+.bar-fill.gold   { background:var(--gold); }
+.bar-fill.sage   { background:var(--sage); }
+.bar-fill.purple { background:var(--purple); }
+.bar-pct { font-size:12px; font-weight:800; min-width:34px; }
+.bar-pct.rose   { color:var(--rose); }
+.bar-pct.gold   { color:var(--gold); }
+.bar-pct.sage   { color:var(--sage); }
+.bar-pct.purple { color:var(--purple); }
+.bar-n { font-size:11px; color:var(--muted); }
+
+/* scale mini */
+.scale-wrap { padding:12px 14px; border-bottom:1px solid var(--border); background:#fff; }
+.scale-wrap:last-child { border-bottom:none; }
+.scale-q-text { font-size:13px; font-weight:700; color:var(--ink); margin-bottom:8px; line-height:1.5; }
+.scale-mini-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.scale-mini-label { font-size:11px; color:var(--muted); min-width:100px; }
+.scale-mini-bar { flex:1; height:5px; background:var(--border); }
+.scale-mini-fill { height:5px; }
+.scale-mini-pct { font-size:11px; font-weight:800; min-width:28px; }
+
+/* responses */
+.resp-list { padding:12px 14px; background:#fff; display:flex; flex-direction:column; gap:8px; }
+.resp-item { padding:10px 12px; background:var(--cream); border-right:3px solid var(--rose-lt); font-size:13px; color:var(--ink); line-height:1.65; }
+
+/* refresh */
+.refresh-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin:0 16px 16px;
+  padding:14px;
+  background:#fff;
+  border:1.5px solid var(--border);
+  font-family:'Tajawal',sans-serif;
+  font-size:14px;
+  font-weight:700;
+  color:var(--muted);
+  cursor:pointer;
+  -webkit-appearance:none;
+  border-radius:0;
+}
+.refresh-btn:active { background:var(--rose-pale); color:var(--rose); }
+
+.empty { text-align:center; padding:48px 20px; color:var(--muted); font-size:14px; }
+.loading-txt { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+
+<!-- ══ SURVEY VIEW ══ -->
+<div id="vSurvey" class="view active">
+
+  <div class="hero">
+    <span class="hero-emoji">🌷</span>
+    <h1>أنا أختار…<br><em>لا أندفع</em></h1>
+    <p>استبيان قبل اللقاء · هوية</p>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+
+  <div class="notice">
+    <strong>تنبيه:</strong> هذا ليس اختباراً لكِ. إجاباتك سرية ولا يُطلب منكِ اسمك.
+  </div>
+
+  <div id="formWrap">
+
+    <!-- ١ - بيانات -->
+    <div class="form-section">
+      <div class="sec-label">أولاً — بيانات بسيطة</div>
+
+      <div class="q-wrap">
+        <span class="q-text">عمركِ</span>
+        <div class="single-chips" id="grpAge">
+          <button class="s-chip" onclick="pickOne('age','16-18',this)">١٦ – ١٨</button>
+          <button class="s-chip" onclick="pickOne('age','19-21',this)">١٩ – ٢١</button>
+          <button class="s-chip" onclick="pickOne('age','22-24',this)">٢٢ – ٢٤</button>
+        </div>
+      </div>
+      <div class="q-divider"></div>
+
+      <div class="q-wrap">
+        <span class="q-text">مرحلتكِ الحالية</span>
+        <div class="single-chips" id="grpStage">
+          <button class="s-chip" onclick="pickOne('stage','ثانوي',this)">ثانوي</button>
+          <button class="s-chip" onclick="pickOne('stage','جامعة',this)">جامعة</button>
+          <button class="s-chip" onclick="pickOne('stage','تخرجت',this)">تخرجت</button>
+          <button class="s-chip" onclick="pickOne('stage','أعمل',this)">أعمل</button>
+          <button class="s-chip" onclick="pickOne('stage','غير ذلك',this)">غير ذلك</button>
+        </div>
+      </div>
+      <div class="q-divider"></div>
+
+      <div class="q-wrap">
+        <span class="q-text">هل حضرتِ لقاءات سابقة عن المشاعر أو المعتقدات؟</span>
+        <div class="single-chips" id="grpPrev">
+          <button class="s-chip" onclick="pickOne('prev','نعم',this)">نعم</button>
+          <button class="s-chip" onclick="pickOne('prev','لا',this)">لا</button>
+          <button class="s-chip" onclick="pickOne('prev','بعضها',this)">بعضها</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ٢ - الاندفاع -->
+    <div class="form-section">
+      <div class="sec-label gold">ثانياً — عن الاندفاع والتصرفات المتكررة</div>
+      <div id="secQ2"></div>
+    </div>
+
+    <!-- ٣ - التصرفات -->
+    <div class="form-section">
+      <div class="sec-label">ثالثاً — أي التصرفات أقرب لكِ؟ <span style="font-weight:400;font-size:11px;">(أكثر من خيار)</span></div>
+      <div class="q-wrap">
+        <span class="q-text">عند الزعل أو الضغط غالباً يحدث مني:</span>
+        <div class="chips" id="secBehaviors"></div>
+      </div>
+    </div>
+
+    <!-- ٤ - المخاوف -->
+    <div class="form-section">
+      <div class="sec-label purple">رابعاً — ما الذي تخافينه؟</div>
+      <div class="q-wrap">
+        <div class="chips" id="secFears"></div>
+      </div>
+    </div>
+
+    <!-- ٥ - العلاقة بالنفس -->
+    <div class="form-section">
+      <div class="sec-label sage">خامساً — علاقتكِ بنفسكِ وقت الخطأ</div>
+      <div id="secQ5"></div>
+    </div>
+
+    <!-- ٦ - إيماني -->
+    <div class="form-section">
+      <div class="sec-label ink">سادساً — الجانب الإيماني</div>
+      <div id="secQ6"></div>
+    </div>
+
+    <!-- ٧ - سؤالان -->
+    <div class="form-section">
+      <div class="sec-label">سابعاً — سؤالان مهمان</div>
+
+      <div class="q-wrap">
+        <span class="q-text">ما أكثر تصرف تتمنين فهم سببه في هذا اللقاء؟</span>
+        <textarea class="text-field" id="txWish" placeholder="اكتبي بحرية…" rows="3" oninput="calcProgress()"></textarea>
+      </div>
+      <div class="q-divider"></div>
+
+      <div class="q-wrap">
+        <span class="q-text">ما أكثر شيء تتمنين الخروج به بعد اللقاء؟</span>
+        <div class="chips" id="secOutcomes"></div>
+      </div>
+    </div>
+
+    <!-- اختياري -->
+    <div class="form-section">
+      <div class="sec-label gold">سؤال اختياري</div>
+      <div class="q-wrap">
+        <span class="q-text">اكتبي موقفاً تكرر معكِ وشعرتِ بعده أنكِ تصرفتِ بطريقة لا تشبهكِ: <span class="q-sub">(اختياري)</span></span>
+        <textarea class="text-field" id="txStory" placeholder="موقفكِ هنا…" rows="4"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button class="submit-btn" id="btnSubmit" onclick="doSubmit()">إرسال الاستبيان 🌷</button>
+    </div>
+
+  </div><!-- end formWrap -->
+
+  <div class="thanks" id="thanksBox">
+    <div style="font-size:52px">🌷</div>
+    <h2>شكراً لكِ</h2>
+    <p>مجرد كتابة هذه الإجابات<br>خطوة وعي حقيقية.<br><br>نراكِ في اللقاء 💛</p>
+  </div>
+
+</div><!-- end survey view -->
+
+<!-- ══ DASHBOARD VIEW ══ -->
+<div id="vDash" class="view">
+
+  <div class="dash-hero">
+    <h2>📊 نتائج الاستبيان</h2>
+    <p>دورة هوية — اللقاء الأول</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><span class="kpi-n" id="kTotal">—</span><div class="kpi-l">استجابة</div></div>
+    <div class="kpi"><span class="kpi-n" id="kToday">—</span><div class="kpi-l">اليوم</div></div>
+    <div class="kpi"><span class="kpi-n" id="kRate">—</span><div class="kpi-l">اكتمال</div></div>
+  </div>
+
+  <div class="dash-body" id="dashBody">
+    <div class="loading-txt">اضغطي "تحديث" لتحميل النتائج</div>
+  </div>
+
+  <button class="refresh-btn" onclick="loadDash()">🔄 تحديث النتائج</button>
+
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav">
+  <button class="bn-item active" id="tabSurvey" onclick="goTab('Survey')">
+    <span class="bn-icon">📝</span>
+    <span class="bn-label">الاستبيان</span>
+  </button>
+  <button class="bn-item" id="tabDash" onclick="goTab('Dash')">
+    <span class="bn-icon">📊</span>
+    <span class="bn-label">النتائج</span>
+  </button>
+</nav>
+
+<script>
+// ══ DATA ══
+const Q2_LIST = [
+  {k:'q2a', t:'عندما أتعرض للضغط أو الزعل أتصرف بسرعة ثم أندم'},
+  {k:'q2b', t:'أعرف التصرف الصحيح، لكنني وقت الموقف لا أستطيع تطبيقه'},
+  {k:'q2c', t:'أكرر تصرفات أعرف أنها تؤذيني أو تضر علاقتي بالآخرين'},
+  {k:'q2d', t:'بعد الموقف ألوم نفسي بشدة وأقول: لماذا فعلت ذلك؟'},
+  {k:'q2e', t:'أشعر أنني أحتاج إلى لحظة توقف قبل الرد، لكنني لا أعرف كيف'}
+];
+const Q5_LIST = [
+  {k:'q5a', t:'عندما أخطئ أستطيع مراجعة نفسي بهدوء'},
+  {k:'q5b', t:'أتعامل مع نفسي بقسوة بعد الخطأ'},
+  {k:'q5c', t:'أستطيع الاعتذار دون أن أشعر أن قيمتي انتهت'},
+  {k:'q5d', t:'أستطيع وضع حدود مع الآخرين دون شعور كبير بالذنب'}
+];
+const Q6_LIST = [
+  {k:'q6a', t:'عندما أتوتر أو أخاف أتذكر اللجوء إلى الله'},
+  {k:'q6b', t:'أشعر أن خوفي من الناس أكبر من خوفي من مخالفة ما يرضي الله'},
+  {k:'q6c', t:'أحتاج أن أتعلم كيف أوازن بين الرحمة بنفسي ومحاسبتها'},
+  {k:'q6d', t:'أحتاج أن أفهم الفرق بين التوكل على الله وبين محاولة التحكم في كل شيء'}
+];
+const SCALE  = ['كثيراً','أحياناً','نادراً','لا يحدث معي'];
+const BEHAVIORS = [
+  'أنفجر وأتكلم بعصبية','أبكي بسرعة','أسكت وأكتم ثم أتعب من الداخل',
+  'أرضي الناس على حسابي','أوافق وأنا لا أريد','أتهرب من المواجهة',
+  'أعاتب كثيراً','أقلق من فقد شخص','أقطع العلاقة بسرعة','ألوم نفسي أكثر من اللازم'
+];
+const FEARS = [
+  'أخاف أن يزعل الناس مني','أخاف أن يتركوني أو يستغنوا عني',
+  'أخاف أن يراني الناس ضعيفة','أخاف أن أقول لا ثم أخسر العلاقة',
+  'أخاف من المواجهة','أخاف ألا أكون محبوبة أو مقبولة',
+  'أخاف أن أُظلَم ولا أستطيع الدفاع عن نفسي','أخاف من كلام الناس ونظرتهم',
+  'لا أعرف بالضبط، لكنني أشعر بقلق داخلي'
+];
+const OUTCOMES = [
+  'أتعلم كيف أهدأ قبل الرد','أفهم لماذا أكرر نفس التصرف',
+  'أتعلم قول لا دون خوف','أخفف جلد الذات',
+  'أتعلم التعامل مع الزعل بطريقة أفضل',
+  'أكون أقرب إلى الله في لحظات الخوف والضغط'
+];
+
+// answers store
+const A = {};
+let responses = [];
+try { responses = JSON.parse(localStorage.getItem('hwy_r')||'[]'); } catch(e){}
+
+// ══ BUILD FORM ══
+function buildScaleQ(container, list) {
+  const el = document.getElementById(container);
+  list.forEach((q,i) => {
+    el.innerHTML += `
+      <div class="q-wrap">
+        <span class="q-text">${q.t}</span>
+        <div class="scale-grid">
+          ${SCALE.map(s=>`
+            <button class="scale-opt" onclick="pickScale('${q.k}','${s}',this)">${s}</button>
+          `).join('')}
+        </div>
+      </div>
+      ${i < list.length-1 ? '<div class="q-divider"></div>' : ''}
+    `;
+  });
+}
+
+function buildChips(container, items, name) {
+  const el = document.getElementById(container);
+  items.forEach(item => {
+    el.innerHTML += `
+      <button class="chip" onclick="toggleChip('${name}','${item.replace(/'/g,"\\'")}',this)">
+        <div class="chip-check"></div>
+        <span>${item}</span>
+      </button>
+    `;
+  });
+}
+
+// ══ INTERACTIONS ══
+function pickOne(key, val, btn) {
+  const grp = btn.closest('.single-chips') || btn.parentElement;
+  grp.querySelectorAll('.s-chip').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  A[key] = val;
+  calcProgress();
+}
+
+function pickScale(key, val, btn) {
+  const grid = btn.closest('.scale-grid');
+  grid.querySelectorAll('.scale-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  A[key] = val;
+  calcProgress();
+}
+
+function toggleChip(name, val, btn) {
+  btn.classList.toggle('selected');
+  if(!A[name]) A[name] = [];
+  if(btn.classList.contains('selected')) {
+    if(!A[name].includes(val)) A[name].push(val);
+  } else {
+    A[name] = A[name].filter(v=>v!==val);
+  }
+  calcProgress();
+}
+
+// ══ PROGRESS ══
+function calcProgress() {
+  const total = 3 + Q2_LIST.length + Q5_LIST.length + Q6_LIST.length + 2;
+  let done = 0;
+  ['age','stage','prev'].forEach(k=>{ if(A[k]) done++; });
+  Q2_LIST.forEach(q=>{ if(A[q.k]) done++; });
+  Q5_LIST.forEach(q=>{ if(A[q.k]) done++; });
+  Q6_LIST.forEach(q=>{ if(A[q.k]) done++; });
+  if((A.behaviors||[]).length) done++;
+  if((A.fears||[]).length) done++;
+  document.getElementById('progFill').style.width = Math.round(done/total*100)+'%';
+}
+
+// ══ SUBMIT ══
+function doSubmit() {
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال…';
+
+  const rec = {
+    ts: new Date().toISOString(),
+    age: A.age||'',
+    stage: A.stage||'',
+    prev: A.prev||'',
+    behaviors: A.behaviors||[],
+    fears: A.fears||[],
+    outcomes: A.outcomes||[],
+    wish: document.getElementById('txWish').value.trim(),
+    story: document.getElementById('txStory').value.trim(),
+  };
+
+  Q2_LIST.forEach(q=>{ rec[q.k]=A[q.k]||''; });
+  Q5_LIST.forEach(q=>{ rec[q.k]=A[q.k]||''; });
+  Q6_LIST.forEach(q=>{ rec[q.k]=A[q.k]||''; });
+
+  responses.push(rec);
+  try { localStorage.setItem('hwy_r', JSON.stringify(responses)); } catch(e){}
+
+  // shared storage
+  try { window.storage.set('hwy_responses', JSON.stringify(responses), true).catch(()=>{}); } catch(e){}
+
+  document.getElementById('formWrap').style.display = 'none';
+  document.getElementById('thanksBox').style.display = 'block';
+}
+
+// ══ DASHBOARD ══
+function goTab(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('v'+name).classList.add('active');
+  document.getElementById('tab'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='Dash') loadDash();
+}
+
+async function loadDash() {
+  // try shared storage
+  try {
+    const s = await window.storage.get('hwy_responses', true);
+    if(s && s.value) {
+      const d = JSON.parse(s.value);
+      if(d.length > responses.length) {
+        responses = d;
+        localStorage.setItem('hwy_r', JSON.stringify(responses));
+      }
+    }
+  } catch(e){}
+
+  const R = responses;
+  const n = R.length;
+
+  document.getElementById('kTotal').textContent = n;
+  const today = new Date().toDateString();
+  document.getElementById('kToday').textContent = R.filter(r=>new Date(r.ts).toDateString()===today).length;
+  const complete = R.filter(r=>r.age && r.q2a).length;
+  document.getElementById('kRate').textContent = n ? Math.round(complete/n*100)+'%' : '—';
+
+  if(!n) {
+    document.getElementById('dashBody').innerHTML = `<div class="empty">🌷<br><br>لا توجد استجابات بعد.<br>شاركي الرابط مع البنات!</div>`;
+    return;
+  }
+
+  const cnt = (arr,k) => {
+    const o={};
+    arr.forEach(r=>{ const v=r[k]; if(v) o[v]=(o[v]||0)+1; });
+    return o;
+  };
+  const cntMulti = (arr,k) => {
+    const o={};
+    arr.forEach(r=>{ (r[k]||[]).forEach(v=>{ o[v]=(o[v]||0)+1; }); });
+    return o;
+  };
+
+  const barRow = (label,count,total,color='rose') => {
+    const pct = Math.round(count/total*100);
+    return `<div class="bar-row">
+      <div class="bar-label">${label}</div>
+      <div class="bar-track">
+        <div class="bar-bg"><div class="bar-fill ${color}" style="width:${pct}%"></div></div>
+        <div class="bar-pct ${color}">${pct}%</div>
+        <div class="bar-n">(${count})</div>
+      </div>
+    </div>`;
+  };
+
+  const scaleBlock = (q, color='gold') => {
+    const counts = cnt(R, q.k);
+    return `<div class="scale-wrap">
+      <div class="scale-q-text">${q.t}</div>
+      ${SCALE.map(s=>{
+        const c=counts[s]||0; const pct=Math.round(c/n*100);
+        return `<div class="scale-mini-row">
+          <div class="scale-mini-label">${s}</div>
+          <div class="scale-mini-bar"><div class="scale-mini-fill" style="width:${pct}%;background:var(--${color})"></div></div>
+          <div class="scale-mini-pct" style="color:var(--${color})">${pct}%</div>
+          <div class="bar-n">(${c})</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  };
+
+  const card = (color, title, inner) =>
+    `<div class="d-card"><div class="d-card-head ${color}">${title}</div>${inner}</div>`;
+
+  let html = '';
+
+  // بيانات أساسية
+  const ageC=cnt(R,'age'), stgC=cnt(R,'stage'), prvC=cnt(R,'prev');
+  html += card('rose','👥 البيانات الأساسية',
+    ['16-18','19-21','22-24'].map(k=>ageC[k]?barRow(k,ageC[k],n,'rose'):'').join('') +
+    '<div style="height:8px;background:var(--cream)"></div>' +
+    Object.entries(stgC).map(([k,v])=>barRow(k,v,n,'rose')).join('') +
+    '<div style="height:8px;background:var(--cream)"></div>' +
+    Object.entries(prvC).map(([k,v])=>barRow(k,v,n,'rose')).join('')
+  );
+
+  // Q2
+  html += card('gold','⚡ الاندفاع والتصرفات المتكررة',
+    Q2_LIST.map(q=>scaleBlock(q,'gold')).join('')
+  );
+
+  // Behaviors
+  const bC = cntMulti(R,'behaviors');
+  const bSorted = Object.entries(bC).sort((a,b)=>b[1]-a[1]);
+  html += card('rose','💭 التصرفات الأكثر شيوعاً عند الضغط',
+    bSorted.map(([k,v])=>barRow(k,v,n,'rose')).join('')
+  );
+
+  // Fears
+  const fC = cntMulti(R,'fears');
+  const fSorted = Object.entries(fC).sort((a,b)=>b[1]-a[1]);
+  html += card('purple','😰 المخاوف الأكثر شيوعاً',
+    fSorted.map(([k,v])=>barRow(k,v,n,'purple')).join('')
+  );
+
+  // Q5
+  html += card('sage','🌿 العلاقة بالنفس وقت الخطأ',
+    Q5_LIST.map(q=>scaleBlock(q,'sage')).join('')
+  );
+
+  // Q6
+  html += card('ink','🌙 الجانب الإيماني',
+    Q6_LIST.map(q=>scaleBlock(q,'purple')).join('')
+  );
+
+  // Outcomes
+  const oC = cntMulti(R,'outcomes');
+  const oSorted = Object.entries(oC).sort((a,b)=>b[1]-a[1]);
+  html += card('rose','🎯 ما تتمنين الخروج به',
+    oSorted.map(([k,v])=>barRow(k,v,n,'rose')).join('')
+  );
+
+  // Free text
+  const wishes = R.map(r=>r.wish).filter(Boolean);
+  if(wishes.length) html += card('gold','✍️ ما تتمنين فهم سببه',
+    `<div class="resp-list">${wishes.map(w=>`<div class="resp-item">${w}</div>`).join('')}</div>`
+  );
+
+  const stories = R.map(r=>r.story).filter(Boolean);
+  if(stories.length) html += card('sage','📖 مواقف تكررت',
+    `<div class="resp-list">${stories.map(s=>`<div class="resp-item">${s}</div>`).join('')}</div>`
+  );
+
+  document.getElementById('dashBody').innerHTML = html;
+}
+
+// ══ INIT ══
+buildScaleQ('secQ2', Q2_LIST);
+buildScaleQ('secQ5', Q5_LIST);
+buildScaleQ('secQ6', Q6_LIST);
+buildChips('secBehaviors', BEHAVIORS, 'behaviors');
+buildChips('secFears', FEARS, 'fears');
+buildChips('secOutcomes', OUTCOMES, 'outcomes');
+
+// Load shared on start
+(async()=>{
+  try {
+    const s = await window.storage.get('hwy_responses',true);
+    if(s&&s.value){
+      const d=JSON.parse(s.value);
+      if(d.length>responses.length){ responses=d; localStorage.setItem('hwy_r',JSON.stringify(d)); }
+    }
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
